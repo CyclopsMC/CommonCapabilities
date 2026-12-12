@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
  */
 public class GeneralConfig extends DummyConfigCommon<CommonCapabilities> {
 
-    @ConfigurablePropertyCommon(category = "machine", comment = "The data component types that should be filtered away when checking equality.", configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "machine", comment = "The data component types that should be filtered away when checking equality.", configLocation = ModConfigLocation.SYNCED)
     public static List<String> ignoreDataComponentsForEqualityFilters = Lists.newArrayList();
 
     @ConfigurablePropertyCommon(category = "core", comment = "Only enable this if you know what you are doing, as this will cause lag! This will log checks to the DataComparator where equal items have unequal data components.")
