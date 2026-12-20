@@ -1,8 +1,15 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-2.12.0"></a>
+## [1.21.1-2.12.0](https://github.com/CyclopsMC/CommonCapabilities/compare/1.21.1-2.11.6...1.21.1-2.12.0) - 2026-12-20 16:33:39
+
+
+### Added
+* Add push-based storage change notifications for Integrated Storage (#54)
+
 <a name="1.21.1-2.11.6"></a>
-## [1.21.1-2.11.6](https://github.com/CyclopsMC/CommonCapabilities/compare/1.21.1-2.11.5...1.21.1-2.11.6) - 2026-09-11 19:10:33
+## [1.21.1-2.11.6](https://github.com/CyclopsMC/CommonCapabilities/compare/1.21.1-2.11.5...1.21.1-2.11.6) - 2026-09-11 19:10:34 +0200
 
 
 ### Fixed
