@@ -136,15 +136,12 @@ public class VanillaRecipeTypeRecipeHandler<C extends RecipeInput, T extends Rec
         }
 
         // Find recipe by checking input
-        Level level = worldSupplier.get();
-        T recipe = IModHelpers.get().getCraftingHelpers().findRecipeCached(recipeType, recipeInput, level, true)
-                .map(RecipeHolder::value)
-                .orElse(null);
+        T recipe = this.findRecipe(recipeInput);
         if (recipe == null) {
             return null;
         }
 
-        return MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipe.assemble(recipeInput, level.registryAccess()));
+        return MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipe.getResultItem(this.worldSupplier.get().registryAccess()));
     }
 
     @Nullable
@@ -172,15 +169,41 @@ public class VanillaRecipeTypeRecipeHandler<C extends RecipeInput, T extends Rec
             // Find recipe with input AND output
             return IModHelpers.get().getCraftingHelpers().findRecipes(level, recipeType)
                     .stream()
-                    .filter(recipeHolder -> recipeHolder.value().matches(recipeInput, level))
-                    .map(recipeHolder -> recipeHolder.value().assemble(recipeInput, level.registryAccess()))
-                    .filter(result -> ItemStack.isSameItemSameComponents(result, recipeOutput))
+                    .filter(recipeHolder ->
+                            recipeHolder.value().matches(recipeInput, level) &&
+                                    ItemStack.isSameItemSameComponents(recipeHolder.value().getResultItem(level.registryAccess()), recipeOutput))
                     .findFirst()
-                    .map(result -> MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, result))
+                    .map(recipeHolder -> MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipeHolder.value().getResultItem(this.worldSupplier.get().registryAccess())))
                     .orElse(null);
         }
 
-        return this.simulate(input);
+        // Get inputs
+        C recipeInput = this.createNewRecipeInput(input);
+        if (recipeInput == null) {
+            return null;
+        }
+
+        // Find recipe by checking input
+        T recipeFound = this.findRecipe(recipeInput);
+        if (recipeFound == null) {
+            return null;
+        }
+
+        // Recipes whose result depends on their input, such as combination recipes, only produce the expected output when assembled.
+        // Only assemble if needed, since some recipes have side effects in assemble, such as generating unique ids.
+        Level level = worldSupplier.get();
+        IMixedIngredients output = MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipeFound.getResultItem(level.registryAccess()));
+        if (!recipe.getOutput().containsAll(output)) {
+            output = MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipeFound.assemble(recipeInput, level.registryAccess()));
+        }
+        return output;
+    }
+
+    @Nullable
+    protected T findRecipe(C recipeInput) {
+        return IModHelpers.get().getCraftingHelpers().findRecipeCached(recipeType, recipeInput, worldSupplier.get(), true)
+                .map(RecipeHolder::value)
+                .orElse(null);
     }
 
     @Nullable
