@@ -11,11 +11,11 @@ import org.cyclops.commoncapabilities.IngredientComponents;
 import org.cyclops.commoncapabilities.api.capability.itemhandler.ItemMatch;
 import org.cyclops.commoncapabilities.api.ingredient.storage.IIngredientComponentStorageChangeEmitter.Change;
 import org.cyclops.commoncapabilities.ingredient.DataComparator;
-import org.cyclops.cyclopscore.ingredient.collection.IIngredientCollection;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collection;
 import java.util.List;
 
 import static org.hamcrest.CoreMatchers.is;
@@ -371,9 +371,9 @@ public class TestDefaultIngredientComponentStorageChangeEmitter {
 
     private static class Event<T, M> {
         private final Change change;
-        private final IIngredientCollection<T, M> instances;
+        private final Collection<T> instances;
 
-        private Event(Change change, IIngredientCollection<T, M> instances) {
+        private Event(Change change, Collection<T> instances) {
             this.change = change;
             this.instances = instances;
         }
@@ -383,7 +383,7 @@ public class TestDefaultIngredientComponentStorageChangeEmitter {
         private final List<Event<T, M>> events = Lists.newArrayList();
 
         @Override
-        public void onChange(Change change, IIngredientCollection<T, M> instances) {
+        public void onChange(Change change, Collection<T> instances) {
             events.add(new Event<>(change, instances));
         }
     }
