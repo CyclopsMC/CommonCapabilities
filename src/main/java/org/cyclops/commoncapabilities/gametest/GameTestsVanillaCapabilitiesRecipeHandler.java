@@ -3,17 +3,28 @@ package org.cyclops.commoncapabilities.gametest;
 import com.google.common.collect.Sets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.cyclops.commoncapabilities.IngredientComponents;
 import org.cyclops.commoncapabilities.Reference;
 import org.cyclops.commoncapabilities.api.capability.Capabilities;
+import org.cyclops.commoncapabilities.api.capability.itemhandler.ItemMatch;
 import org.cyclops.commoncapabilities.api.capability.recipehandler.IRecipeDefinition;
 import org.cyclops.commoncapabilities.api.capability.recipehandler.IRecipeHandler;
+import org.cyclops.commoncapabilities.api.capability.recipehandler.RecipeDefinition;
+import org.cyclops.commoncapabilities.api.ingredient.IMixedIngredients;
 import org.cyclops.commoncapabilities.api.ingredient.MixedIngredients;
+import org.cyclops.commoncapabilities.api.ingredient.PrototypedIngredient;
+
+import java.util.List;
 
 /**
  * @author rubensworks
@@ -134,6 +145,46 @@ public class GameTestsVanillaCapabilitiesRecipeHandler {
     }
 
     @GameTest(template = TEMPLATE_EMPTY)
+    public void testBlockRecipeHandlerCapCrafingTableSimulateAssembles(GameTestHelper helper) {
+        helper.setBlock(POS, Blocks.CRAFTING_TABLE);
+
+        helper.succeedIf(() -> {
+            IRecipeHandler recipeHandler = helper.getLevel().getCapability(Capabilities.RecipeHandler.BLOCK, helper.absolutePos(POS), Direction.NORTH);
+            helper.assertTrue(recipeHandler != null, "Recipe handler does not exist");
+
+            // Special recipes have an empty default result, so the result is only known after assembling
+            ItemStack expected = new ItemStack(Items.FIREWORK_ROCKET, 3);
+            expected.set(DataComponents.FIREWORKS, new Fireworks(1, List.of()));
+            IMixedIngredients output = recipeHandler.simulate(MixedIngredients.ofInstances(IngredientComponents.ITEMSTACK,
+                    List.of(new ItemStack(Items.PAPER), new ItemStack(Items.GUNPOWDER))));
+            helper.assertTrue(output != null, "Recipe simulation failed");
+            ItemStack actual = output.getInstances(IngredientComponents.ITEMSTACK).getFirst();
+            helper.assertTrue(ItemStack.matches(actual, expected), "Simulated output " + actual + " is not " + expected);
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBlockRecipeHandlerCapCrafingTableSimulateRecipeDefinitionAssembles(GameTestHelper helper) {
+        helper.setBlock(POS, Blocks.CRAFTING_TABLE);
+
+        helper.succeedIf(() -> {
+            IRecipeHandler recipeHandler = helper.getLevel().getCapability(Capabilities.RecipeHandler.BLOCK, helper.absolutePos(POS), Direction.NORTH);
+            helper.assertTrue(recipeHandler != null, "Recipe handler does not exist");
+
+            // Validate a recipe definition like recipe-based crafting automation does
+            ItemStack expected = new ItemStack(Items.FIREWORK_ROCKET, 3);
+            expected.set(DataComponents.FIREWORKS, new Fireworks(1, List.of()));
+            IRecipeDefinition recipe = RecipeDefinition.ofIngredients(IngredientComponents.ITEMSTACK, List.of(
+                    List.of(new PrototypedIngredient<>(IngredientComponents.ITEMSTACK, new ItemStack(Items.PAPER), ItemMatch.EXACT)),
+                    List.of(new PrototypedIngredient<>(IngredientComponents.ITEMSTACK, new ItemStack(Items.GUNPOWDER), ItemMatch.EXACT))
+            ), MixedIngredients.ofInstance(IngredientComponents.ITEMSTACK, expected));
+            IMixedIngredients output = recipeHandler.simulate(recipe);
+            helper.assertTrue(output != null && !output.isEmpty(), "Recipe simulation failed");
+            helper.assertTrue(recipe.getOutput().containsAll(output), "Recipe output does not contain the simulated output");
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
     public void testBlockRecipeHandlerCapStoneCutter(GameTestHelper helper) {
         helper.setBlock(POS, Blocks.STONECUTTER);
 
@@ -166,6 +217,26 @@ public class GameTestsVanillaCapabilitiesRecipeHandler {
             for (IRecipeDefinition recipe : recipeHandler.getRecipes()) {
                 helper.assertTrue(recipeHandler.simulate(MixedIngredients.fromRecipeInput(recipe)) != null, "Recipe simulation failed for " + recipe);
             }
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBlockRecipeHandlerCapSmithingTableSimulateKeepsComponents(GameTestHelper helper) {
+        helper.setBlock(POS, Blocks.SMITHING_TABLE);
+
+        helper.succeedIf(() -> {
+            IRecipeHandler recipeHandler = helper.getLevel().getCapability(Capabilities.RecipeHandler.BLOCK, helper.absolutePos(POS), Direction.NORTH);
+            helper.assertTrue(recipeHandler != null, "Recipe handler does not exist");
+
+            ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+            sword.set(DataComponents.CUSTOM_NAME, Component.literal("Sword"));
+            ItemStack expected = new ItemStack(Items.NETHERITE_SWORD);
+            expected.set(DataComponents.CUSTOM_NAME, Component.literal("Sword"));
+            IMixedIngredients output = recipeHandler.simulate(MixedIngredients.ofInstances(IngredientComponents.ITEMSTACK,
+                    List.of(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), sword, new ItemStack(Items.NETHERITE_INGOT))));
+            helper.assertTrue(output != null, "Recipe simulation failed");
+            ItemStack actual = output.getInstances(IngredientComponents.ITEMSTACK).getFirst();
+            helper.assertTrue(ItemStack.matches(actual, expected), "Simulated output " + actual + " is not " + expected);
         });
     }
 

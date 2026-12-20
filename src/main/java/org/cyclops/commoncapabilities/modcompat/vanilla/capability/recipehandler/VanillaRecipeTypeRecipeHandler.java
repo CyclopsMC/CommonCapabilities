@@ -136,14 +136,15 @@ public class VanillaRecipeTypeRecipeHandler<C extends RecipeInput, T extends Rec
         }
 
         // Find recipe by checking input
-        T recipe = IModHelpers.get().getCraftingHelpers().findRecipeCached(recipeType, recipeInput, worldSupplier.get(), true)
+        Level level = worldSupplier.get();
+        T recipe = IModHelpers.get().getCraftingHelpers().findRecipeCached(recipeType, recipeInput, level, true)
                 .map(RecipeHolder::value)
                 .orElse(null);
         if (recipe == null) {
             return null;
         }
 
-        return MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipe.getResultItem(this.worldSupplier.get().registryAccess()));
+        return MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipe.assemble(recipeInput, level.registryAccess()));
     }
 
     @Nullable
@@ -171,11 +172,11 @@ public class VanillaRecipeTypeRecipeHandler<C extends RecipeInput, T extends Rec
             // Find recipe with input AND output
             return IModHelpers.get().getCraftingHelpers().findRecipes(level, recipeType)
                     .stream()
-                    .filter(recipeHolder ->
-                            recipeHolder.value().matches(recipeInput, level) &&
-                                    ItemStack.isSameItemSameComponents(recipeHolder.value().getResultItem(level.registryAccess()), recipeOutput))
+                    .filter(recipeHolder -> recipeHolder.value().matches(recipeInput, level))
+                    .map(recipeHolder -> recipeHolder.value().assemble(recipeInput, level.registryAccess()))
+                    .filter(result -> ItemStack.isSameItemSameComponents(result, recipeOutput))
                     .findFirst()
-                    .map(recipeHolder -> MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipeHolder.value().getResultItem(this.worldSupplier.get().registryAccess())))
+                    .map(result -> MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, result))
                     .orElse(null);
         }
 
@@ -195,8 +196,9 @@ public class VanillaRecipeTypeRecipeHandler<C extends RecipeInput, T extends Rec
 
         // Prepare recipe input object
         CraftingContainer inventoryCrafting = new TransientCraftingContainer(DUMMY_CONTAINTER, 3, 3);
+        // Copies, so that recipes that modify their input in assemble can not modify the given ingredients
         for (int i = 0; i < recipeIngredients.size(); i++) {
-            inventoryCrafting.setItem(i, recipeIngredients.get(i));
+            inventoryCrafting.setItem(i, recipeIngredients.get(i).copy());
         }
         return this.createRecipeInput.apply(inventoryCrafting);
     }
