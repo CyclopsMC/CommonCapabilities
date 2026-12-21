@@ -9,9 +9,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import org.cyclops.commoncapabilities.modcompat.vanilla.capability.IVanillaEntityItemCapabilityDelegator;
 import org.cyclops.cyclopscore.gametest.GameTest;
 
 /**
@@ -58,6 +60,41 @@ public class GameTestsVanillaCapabilitiesEntityItem {
         helper.succeedIf(() -> {
             helper.assertTrue(removed == 1, Component.literal("Removed item is empty"));
             helper.assertTrue(itemHandler.getResource(0).isEmpty(), Component.literal("Item was not removed"));
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testEntityItemCapItemShulkerboxAbortedAddIsReverted(GameTestHelper helper) {
+        ItemEntity entity = helper.spawnItem(Items.SHULKER_BOX, POS);
+
+        ResourceHandler<ItemResource> itemHandler = entity.getCapability(Capabilities.Item.ENTITY);
+        try (var tx = Transaction.openRoot()) {
+            helper.assertValueEqual(itemHandler.insert(ItemResource.of(Items.APPLE), 1, tx), 1, "inserted apples");
+        }
+
+        helper.succeedIf(() -> {
+            helper.assertTrue(entity.getItem().is(Items.SHULKER_BOX), Component.literal("Shulker box is gone"));
+            helper.assertTrue(itemHandler.getResource(0).isEmpty(), Component.literal("Item was not reverted"));
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testEntityItemAccessRejectsOtherItems(GameTestHelper helper) {
+        ItemEntity entity = helper.spawnItem(Items.SHULKER_BOX, POS);
+
+        ItemAccess itemAccess = IVanillaEntityItemCapabilityDelegator.ItemAccessEntity.of(entity);
+        int inserted;
+        int extracted;
+        try (var tx = Transaction.openRoot()) {
+            inserted = itemAccess.insert(ItemResource.of(Items.APPLE), 1, tx);
+            extracted = itemAccess.extract(ItemResource.of(Items.APPLE), 1, tx);
+            tx.commit();
+        }
+
+        helper.succeedIf(() -> {
+            helper.assertValueEqual(inserted, 0, "inserted apples");
+            helper.assertValueEqual(extracted, 0, "extracted apples");
+            helper.assertTrue(entity.getItem().is(Items.SHULKER_BOX), Component.literal("Shulker box is gone"));
         });
     }
 
