@@ -1,8 +1,18 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-2.12.0"></a>
+## [26.1.2-2.12.0](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.11.8...26.1.2-2.12.0) - 2026-12-21 12:25:45
+
+
+### Added
+* Add push-based storage change notifications for Integrated Storage (#54)
+
+### Fixed
+* Fix storageExtractItem always using slow fallback (#49)
+
 <a name="26.1.2-2.11.8"></a>
-## [26.1.2-2.11.8](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.11.7...26.1.2-2.11.8) - 2026-06-14 14:54:09
+## [26.1.2-2.11.8](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.11.7...26.1.2-2.11.8) - 2026-06-14 14:54:10 +0200
 
 
 ### Added

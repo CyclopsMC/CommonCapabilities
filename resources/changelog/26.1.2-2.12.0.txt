@@ -1,0 +1,8 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.29.5 or higher.
+
+Additions:
+* Add push-based storage change notifications for Integrated Storage (#54)
+
+Fixes:
+* Fix storageExtractItem always using slow fallback (#49)
