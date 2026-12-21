@@ -67,18 +67,18 @@ public interface IVanillaEntityItemCapabilityDelegator {
                 delegator.updateItemStack(itemResource.toStack(amount));
                 return amount;
             }
-            return amount;
+            return 0;
         }
 
         @Override
         public int extract(ItemResource itemResource, int amount, TransactionContext transactionContext) {
             ItemStack stack = delegator.getItemStack();
-            if (!stack.isEmpty()) {
+            if (!stack.isEmpty() && itemResource.matches(stack)) {
                 int extracted = Math.min(amount, stack.getCount());
+                this.snapshotJournal.updateSnapshots(transactionContext);
                 stack = stack.copy();
                 stack.shrink(extracted);
                 delegator.updateItemStack(stack);
-                this.snapshotJournal.updateSnapshots(transactionContext);
                 return extracted;
             }
             return 0;
