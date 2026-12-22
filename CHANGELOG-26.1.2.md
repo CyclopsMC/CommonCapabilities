@@ -1,8 +1,15 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-2.12.1"></a>
+## [26.1.2-2.12.1](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.12.0...26.1.2-2.12.1) - 2026-12-22 08:16:30
+
+
+### Changed
+* Use NeoForge's shulker box and bundle item handlers (#59)
+
 <a name="26.1.2-2.12.0"></a>
-## [26.1.2-2.12.0](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.11.8...26.1.2-2.12.0) - 2026-12-21 12:25:45
+## [26.1.2-2.12.0](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.11.8...26.1.2-2.12.0) - 2026-12-21 12:25:45 +0100
 
 
 ### Added
