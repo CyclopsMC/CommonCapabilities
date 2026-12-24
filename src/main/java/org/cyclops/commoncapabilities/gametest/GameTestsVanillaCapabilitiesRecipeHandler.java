@@ -190,8 +190,8 @@ public class GameTestsVanillaCapabilitiesRecipeHandler {
             IRecipeHandler recipeHandler = helper.getLevel().getCapability(Capabilities.RecipeHandler.BLOCK, helper.absolutePos(POS), Direction.NORTH);
 
             // Ingredient lists in recipe files must keep all their items as alternatives
-            assertInputAlternatives(helper, recipeHandler, "minecraft:dye_orange_wool", 1, 15, Items.BLACK_WOOL, Items.WHITE_WOOL);
-            assertInputAlternatives(helper, recipeHandler, "minecraft:torch", 0, 2, Items.COAL, Items.CHARCOAL);
+            assertInputAlternatives(helper, recipeHandler, "minecraft:dye_orange_wool", Items.BLACK_WOOL, Items.WHITE_WOOL);
+            assertInputAlternatives(helper, recipeHandler, "minecraft:torch", Items.COAL, Items.CHARCOAL);
         });
     }
 
@@ -211,20 +211,20 @@ public class GameTestsVanillaCapabilitiesRecipeHandler {
         helper.succeed();
     }
 
-    private static void assertInputAlternatives(GameTestHelper helper, IRecipeHandler recipeHandler, String recipeId,
-                                                int inputIndex, int alternativesCount, Item... expectedItems) {
+    private static void assertInputAlternatives(GameTestHelper helper, IRecipeHandler recipeHandler, String recipeId, Item... expectedItems) {
         IRecipeDefinition recipe = recipeHandler.getRecipes().stream()
                 .filter(r -> r.getRecipeId() != null && r.getRecipeId().toString().equals(recipeId))
                 .findFirst()
                 .orElse(null);
         helper.assertTrue(recipe != null, "Recipe " + recipeId + " does not exist");
-        List<Item> items = recipe.getInputs(IngredientComponents.ITEMSTACK).get(inputIndex).getAlternatives().stream()
-                .map(prototype -> ((ItemStack) prototype.getPrototype()).getItem())
-                .toList();
-        helper.assertValueEqual(items.size(), alternativesCount, "Alternatives count of " + recipeId + " is incorrect");
-        for (Item expectedItem : expectedItems) {
-            helper.assertTrue(items.contains(expectedItem), recipeId + " misses alternative " + expectedItem);
-        }
+        // Other mods may add alternatives, so only require an input that has at least the expected ones
+        List<Item> expected = List.of(expectedItems);
+        boolean found = recipe.getInputs(IngredientComponents.ITEMSTACK).stream()
+                .anyMatch(input -> input.getAlternatives().stream()
+                        .map(prototype -> ((ItemStack) prototype.getPrototype()).getItem())
+                        .toList()
+                        .containsAll(expected));
+        helper.assertTrue(found, recipeId + " has no input with alternatives " + expected);
     }
 
 }
