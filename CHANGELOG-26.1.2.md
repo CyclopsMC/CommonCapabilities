@@ -1,8 +1,18 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-2.12.2"></a>
+## [26.1.2-2.12.2](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.12.1...26.1.2-2.12.2) - 2026-12-24 11:10:26
+
+
+### Fixed
+* Fix ingredient lists only keeping their first item (#60)
+  Ingredient lists in recipe files, such as the wool of dyed wool recipes and
+  the coal or charcoal of torches, were converted into only their first
+  item, which caused issues with Integrated Crafting.
+
 <a name="26.1.2-2.12.1"></a>
-## [26.1.2-2.12.1](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.12.0...26.1.2-2.12.1) - 2026-12-22 08:16:30
+## [26.1.2-2.12.1](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.12.0...26.1.2-2.12.1) - 2026-12-22 08:16:30 +0100
 
 
 ### Changed
