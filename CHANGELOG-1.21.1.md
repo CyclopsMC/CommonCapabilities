@@ -1,8 +1,18 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-2.12.1"></a>
+## [1.21.1-2.12.1](https://github.com/CyclopsMC/CommonCapabilities/compare/1.21.1-2.12.0...1.21.1-2.12.1) - 2026-12-24 11:09:03
+
+
+### Fixed
+* Fix ingredient lists only keeping their first item (#60)
+  Ingredient lists in recipe files, such as the wool of dyed wool recipes and
+  the coal or charcoal of torches, were converted into only their first
+  item, which caused issues with Integrated Crafting.
+
 <a name="1.21.1-2.12.0"></a>
-## [1.21.1-2.12.0](https://github.com/CyclopsMC/CommonCapabilities/compare/1.21.1-2.11.6...1.21.1-2.12.0) - 2026-12-20 16:33:39
+## [1.21.1-2.12.0](https://github.com/CyclopsMC/CommonCapabilities/compare/1.21.1-2.11.6...1.21.1-2.12.0) - 2026-12-20 16:33:39 +0100
 
 
 ### Added
