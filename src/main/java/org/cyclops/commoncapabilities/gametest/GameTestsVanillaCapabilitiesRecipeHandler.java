@@ -23,6 +23,7 @@ import org.cyclops.commoncapabilities.api.capability.itemhandler.ItemMatch;
 import org.cyclops.commoncapabilities.api.capability.recipehandler.IRecipeDefinition;
 import org.cyclops.commoncapabilities.api.capability.recipehandler.IRecipeHandler;
 import org.cyclops.commoncapabilities.api.capability.recipehandler.RecipeHandlerHelpers;
+import org.cyclops.commoncapabilities.api.ingredient.IMixedIngredients;
 import org.cyclops.commoncapabilities.api.ingredient.IPrototypedIngredient;
 import org.cyclops.commoncapabilities.api.ingredient.MixedIngredients;
 
@@ -141,7 +142,8 @@ public class GameTestsVanillaCapabilitiesRecipeHandler {
             helper.assertValueEqual(recipeHandler.getRecipeOutputComponents(), Sets.newHashSet(IngredientComponents.ITEMSTACK), "Output components are incorrect");
             helper.assertTrue(recipeHandler.getRecipes().size() >= 888, "Recipe count is less than 888");
             for (IRecipeDefinition recipe : recipeHandler.getRecipes()) {
-                helper.assertTrue(recipeHandler.simulate(MixedIngredients.fromRecipeInput(recipe)) != null, "Recipe simulation failed for " + recipe);
+                IMixedIngredients output = recipeHandler.simulate(MixedIngredients.fromRecipeInput(recipe));
+                helper.assertTrue(output != null && !output.isEmpty() && recipe.getOutput().containsAll(output), "Recipe simulation failed for " + recipe + ", output: " + output);
             }
         });
     }

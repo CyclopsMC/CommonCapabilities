@@ -143,7 +143,8 @@ public class VanillaRecipeTypeRecipeHandler<C extends RecipeInput, T extends Rec
             return null;
         }
 
-        return MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipe.getResultItem(this.worldSupplier.get().registryAccess()));
+        // Special recipes, which can match before regular ones, only have an output when assembled
+        return MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipe.assemble(recipeInput, this.worldSupplier.get().registryAccess()));
     }
 
     @Nullable
