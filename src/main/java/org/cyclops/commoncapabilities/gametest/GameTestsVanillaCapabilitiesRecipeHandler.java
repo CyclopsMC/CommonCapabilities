@@ -149,6 +149,20 @@ public class GameTestsVanillaCapabilitiesRecipeHandler {
     }
 
     @GameTest(template = TEMPLATE_EMPTY)
+    public void testBlockRecipeHandlerCapCraftingTableOnlySpecialRecipe(GameTestHelper helper) {
+        helper.setBlock(POS, Blocks.CRAFTING_TABLE);
+
+        helper.succeedIf(() -> {
+            IRecipeHandler recipeHandler = helper.getLevel().getCapability(Capabilities.RecipeHandler.BLOCK, helper.absolutePos(POS), Direction.NORTH);
+
+            // Only the special armor dye recipe matches, whose output is unknown without assembling
+            IMixedIngredients input = MixedIngredients.ofInstances(IngredientComponents.ITEMSTACK, List.of(new ItemStack(Items.LEATHER_HELMET), new ItemStack(Items.RED_DYE)));
+            IMixedIngredients output = recipeHandler.simulate(input);
+            helper.assertTrue(output == null, "Simulation output is not null: " + output);
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
     public void testBlockRecipeHandlerCapStoneCutter(GameTestHelper helper) {
         helper.setBlock(POS, Blocks.STONECUTTER);
 
