@@ -1,0 +1,8 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.25.1 or higher.
+
+Fixes:
+* Fix ingredient lists only keeping their first item (#60)
+  Ingredient lists in recipe files, such as the wool of dyed wool recipes and
+  the coal or charcoal of torches, were converted into only their first
+  item, which caused issues with Integrated Crafting.
