@@ -1,17 +1,31 @@
 package org.cyclops.commoncapabilities.gametest;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.cyclops.commoncapabilities.IngredientComponents;
 import org.cyclops.commoncapabilities.api.capability.Capabilities;
+import org.cyclops.commoncapabilities.api.capability.itemhandler.ItemMatch;
 import org.cyclops.commoncapabilities.api.capability.recipehandler.IRecipeDefinition;
 import org.cyclops.commoncapabilities.api.capability.recipehandler.IRecipeHandler;
+import org.cyclops.commoncapabilities.api.capability.recipehandler.RecipeHandlerHelpers;
+import org.cyclops.commoncapabilities.api.ingredient.IPrototypedIngredient;
 import org.cyclops.commoncapabilities.api.ingredient.MixedIngredients;
 import org.cyclops.cyclopscore.gametest.GameTest;
+
+import java.util.List;
 
 /**
  * @author rubensworks
@@ -163,6 +177,59 @@ public class GameTestsVanillaCapabilitiesRecipeHandler {
                 helper.assertTrue(recipeHandler.simulate(MixedIngredients.fromRecipeInput(recipe)) != null, Component.literal("Recipe simulation failed for " + recipe));
             }
         });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBlockRecipeHandlerCapCraftingTableIngredientLists(GameTestHelper helper) {
+        helper.setBlock(POS, Blocks.CRAFTING_TABLE);
+
+        helper.succeedIf(() -> {
+            IRecipeHandler recipeHandler = helper.getLevel().getCapability(Capabilities.RecipeHandler.BLOCK, helper.absolutePos(POS), Direction.NORTH);
+
+            // Ingredient lists in recipe files must keep all their items as alternatives
+            assertInputAlternatives(helper, recipeHandler, "minecraft:dye_orange_wool", Items.BLACK_WOOL, Items.WHITE_WOOL);
+            assertInputAlternatives(helper, recipeHandler, "minecraft:torch", Items.COAL, Items.CHARCOAL);
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testRecipeHandlerHelpersCustomIngredients(GameTestHelper helper) {
+        ItemStack namedStick = new ItemStack(Items.STICK);
+        namedStick.set(DataComponents.CUSTOM_NAME, Component.literal("Wand"));
+        Ingredient ingredient = CompoundIngredient.of(Ingredient.of(Items.COAL, Items.CHARCOAL), DataComponentIngredient.of(true, namedStick));
+
+        List<IPrototypedIngredient<ItemStack, Integer>> prototypes = Lists.newArrayList(
+                RecipeHandlerHelpers.getPrototypesFromIngredient(ingredient, null).getAlternatives());
+        helper.assertValueEqual(3, prototypes.size(), Component.literal("Prototype count is incorrect"));
+        helper.assertValueEqual(Items.COAL, prototypes.get(0).getPrototype().getItem(), Component.literal("First prototype is incorrect"));
+        helper.assertValueEqual(ItemMatch.ITEM, prototypes.get(0).getCondition(), Component.literal("First condition is incorrect"));
+        helper.assertValueEqual(Items.CHARCOAL, prototypes.get(1).getPrototype().getItem(), Component.literal("Second prototype is incorrect"));
+        helper.assertTrue(ItemStack.isSameItemSameComponents(prototypes.get(2).getPrototype(), namedStick), Component.literal("Third prototype is incorrect"));
+        helper.assertValueEqual(ItemMatch.ITEM | ItemMatch.DATA, prototypes.get(2).getCondition(), Component.literal("Third condition is incorrect"));
+
+        List<IPrototypedIngredient<ItemStack, Integer>> sizedPrototypes = Lists.newArrayList(
+                RecipeHandlerHelpers.getPrototypesFromIngredient(new SizedIngredient(ingredient, 2)).getAlternatives());
+        helper.assertValueEqual(3, sizedPrototypes.size(), Component.literal("Sized prototype count is incorrect"));
+        for (IPrototypedIngredient<ItemStack, Integer> prototype : sizedPrototypes) {
+            helper.assertValueEqual(2, prototype.getPrototype().getCount(), Component.literal("Sized prototype amount is incorrect for " + prototype));
+        }
+        helper.succeed();
+    }
+
+    private static void assertInputAlternatives(GameTestHelper helper, IRecipeHandler recipeHandler, String recipeId, Item... expectedItems) {
+        IRecipeDefinition recipe = recipeHandler.getRecipes().stream()
+                .filter(r -> r.getRecipeId() != null && r.getRecipeId().identifier().toString().equals(recipeId))
+                .findFirst()
+                .orElse(null);
+        helper.assertTrue(recipe != null, Component.literal("Recipe " + recipeId + " does not exist"));
+        // Other mods may add alternatives, so only require an input that has at least the expected ones
+        List<Item> expected = List.of(expectedItems);
+        boolean found = recipe.getInputs(IngredientComponents.ITEMSTACK).stream()
+                .anyMatch(input -> input.getAlternatives().stream()
+                        .map(prototype -> ((ItemStack) prototype.getPrototype()).getItem())
+                        .toList()
+                        .containsAll(expected));
+        helper.assertTrue(found, Component.literal(recipeId + " has no input with alternatives " + expected));
     }
 
 }
