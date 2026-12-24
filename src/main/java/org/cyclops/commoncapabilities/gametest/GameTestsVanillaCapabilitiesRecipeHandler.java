@@ -21,6 +21,7 @@ import org.cyclops.commoncapabilities.api.capability.itemhandler.ItemMatch;
 import org.cyclops.commoncapabilities.api.capability.recipehandler.IRecipeDefinition;
 import org.cyclops.commoncapabilities.api.capability.recipehandler.IRecipeHandler;
 import org.cyclops.commoncapabilities.api.capability.recipehandler.RecipeHandlerHelpers;
+import org.cyclops.commoncapabilities.api.ingredient.IMixedIngredients;
 import org.cyclops.commoncapabilities.api.ingredient.IPrototypedIngredient;
 import org.cyclops.commoncapabilities.api.ingredient.MixedIngredients;
 import org.cyclops.cyclopscore.gametest.GameTest;
@@ -138,8 +139,22 @@ public class GameTestsVanillaCapabilitiesRecipeHandler {
             helper.assertValueEqual(recipeHandler.getRecipeOutputComponents(), Sets.newHashSet(IngredientComponents.ITEMSTACK), Component.literal("Output components are incorrect"));
             helper.assertTrue(recipeHandler.getRecipes().size() >= 964, Component.literal("Recipe count is less than 964"));
             for (IRecipeDefinition recipe : recipeHandler.getRecipes()) {
-                helper.assertTrue(recipeHandler.simulate(MixedIngredients.fromRecipeInput(recipe)) != null, Component.literal("Recipe simulation failed for " + recipe));
+                IMixedIngredients output = recipeHandler.simulate(MixedIngredients.fromRecipeInput(recipe));
+                helper.assertTrue(output != null && !output.isEmpty() && recipe.getOutput().containsAll(output), Component.literal("Recipe simulation failed for " + recipe + ", output: " + output));
             }
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBlockRecipeHandlerCapCraftingTableOnlySpecialRecipe(GameTestHelper helper) {
+        helper.setBlock(POS, Blocks.CRAFTING_TABLE);
+
+        helper.succeedIf(() -> {
+            IRecipeHandler recipeHandler = helper.getLevel().getCapability(Capabilities.RecipeHandler.BLOCK, helper.absolutePos(POS), Direction.NORTH);
+
+            // Only the special firework star recipe matches, which must still be used
+            IMixedIngredients input = MixedIngredients.ofInstances(IngredientComponents.ITEMSTACK, List.of(new ItemStack(Items.GUNPOWDER), new ItemStack(Items.RED_DYE)));
+            helper.assertTrue(recipeHandler.simulate(input) != null, Component.literal("Simulation output is null"));
         });
     }
 

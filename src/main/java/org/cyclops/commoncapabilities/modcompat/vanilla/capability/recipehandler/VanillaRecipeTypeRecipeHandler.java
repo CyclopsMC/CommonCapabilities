@@ -19,6 +19,7 @@ import org.cyclops.commoncapabilities.api.capability.recipehandler.RecipeHandler
 import org.cyclops.commoncapabilities.api.ingredient.IMixedIngredients;
 import org.cyclops.commoncapabilities.api.ingredient.IngredientComponent;
 import org.cyclops.commoncapabilities.api.ingredient.MixedIngredients;
+import org.cyclops.cyclopscore.helper.ICraftingHelpers;
 import org.cyclops.cyclopscore.helper.IMinecraftHelpers;
 import org.cyclops.cyclopscore.helper.IModHelpers;
 
@@ -112,7 +113,10 @@ public class VanillaRecipeTypeRecipeHandler<C extends RecipeInput, T extends Rec
         }
 
         // Find recipe by checking input
-        T recipe = IModHelpers.get().getCraftingHelpers().findRecipeCached(recipeType, recipeInput, worldSupplier.get(), true)
+        // Special recipes are only used if no other recipe matches, as their output may only be known when assembled, which can have side effects
+        ICraftingHelpers craftingHelpers = IModHelpers.get().getCraftingHelpers();
+        T recipe = craftingHelpers.findNonSpecialRecipeCached(recipeType, recipeInput, worldSupplier.get(), true)
+                .or(() -> craftingHelpers.findRecipeCached(recipeType, recipeInput, worldSupplier.get(), true))
                 .map(RecipeHolder::value)
                 .orElse(null);
         if (recipe == null) {
