@@ -143,8 +143,19 @@ public class VanillaRecipeTypeRecipeHandler<C extends RecipeInput, T extends Rec
             return null;
         }
 
-        // Special recipes, which can match before regular ones, only have an output when assembled
-        return MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipe.assemble(recipeInput, this.worldSupplier.get().registryAccess()));
+        Level level = this.worldSupplier.get();
+        // A special recipe can match first, whose output is only known when assembling, which can have side effects.
+        // So use a regular recipe for the same input instead, as recipe definitions only exist for those.
+        if (recipe.isSpecial()) {
+            recipe = IModHelpers.get().getCraftingHelpers().findRecipes(level, recipeType)
+                    .stream()
+                    .map(RecipeHolder::value)
+                    .filter(otherRecipe -> !otherRecipe.isSpecial() && otherRecipe.matches(recipeInput, level))
+                    .findFirst()
+                    .orElse(recipe);
+        }
+
+        return MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, recipe.getResultItem(level.registryAccess()));
     }
 
     @Nullable
