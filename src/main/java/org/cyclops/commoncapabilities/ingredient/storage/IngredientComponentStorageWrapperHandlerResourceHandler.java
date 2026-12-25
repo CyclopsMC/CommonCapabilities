@@ -3,6 +3,7 @@ package org.cyclops.commoncapabilities.ingredient.storage;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
+import com.google.common.math.LongMath;
 import net.neoforged.neoforge.capabilities.BaseCapability;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.resource.Resource;
@@ -108,7 +109,7 @@ public class IngredientComponentStorageWrapperHandlerResourceHandler<C, R extend
             long sum = 0;
             R emptyResource = resourceConverter.toResource(getComponent().getMatcher().getEmptyInstance());
             for (int i = 0; i < storage.size(); i++) {
-                sum = Math.addExact(sum, storage.getCapacityAsLong(i, emptyResource));
+                sum = LongMath.saturatedAdd(sum, storage.getCapacityAsLong(i, emptyResource));
             }
             return sum;
         }
