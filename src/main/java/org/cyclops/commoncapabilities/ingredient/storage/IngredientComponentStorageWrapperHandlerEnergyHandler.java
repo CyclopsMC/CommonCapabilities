@@ -1,6 +1,7 @@
 package org.cyclops.commoncapabilities.ingredient.storage;
 
 import com.google.common.collect.Iterators;
+import com.google.common.math.LongMath;
 import net.neoforged.neoforge.capabilities.BaseCapability;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -122,7 +123,7 @@ public class IngredientComponentStorageWrapperHandlerEnergyHandler<C> implements
         public long getAmountAsLong() {
             long total = 0;
             for (Long stored : storage) {
-                total = Math.addExact(total, stored);
+                total = LongMath.saturatedAdd(total, stored);
             }
             return IModHelpers.get().getBaseHelpers().castSafe(total);
         }
