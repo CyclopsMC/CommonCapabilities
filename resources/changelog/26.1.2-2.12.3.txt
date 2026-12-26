@@ -1,0 +1,8 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.31.10 or higher.
+
+Changes:
+* Saturate storage wrapper sums instead of throwing on overflow
+
+Fixes:
+* Fix simulated crafting output of recipes that match a special recipe (#63)

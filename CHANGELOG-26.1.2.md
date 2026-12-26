@@ -1,8 +1,18 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-2.12.3"></a>
+## [26.1.2-2.12.3](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.12.2...26.1.2-2.12.3) - 2026-12-26 07:48:19
+
+
+### Changed
+* Saturate storage wrapper sums instead of throwing on overflow
+
+### Fixed
+* Fix simulated crafting output of recipes that match a special recipe (#63)
+
 <a name="26.1.2-2.12.2"></a>
-## [26.1.2-2.12.2](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.12.1...26.1.2-2.12.2) - 2026-12-24 11:10:26
+## [26.1.2-2.12.2](https://github.com/CyclopsMC/CommonCapabilities/compare/26.1.2-2.12.1...26.1.2-2.12.2) - 2026-12-24 11:10:26 +0100
 
 
 ### Fixed
