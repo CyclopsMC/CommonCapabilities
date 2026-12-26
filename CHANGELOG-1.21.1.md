@@ -1,8 +1,15 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-2.12.2"></a>
+## [1.21.1-2.12.2](https://github.com/CyclopsMC/CommonCapabilities/compare/1.21.1-2.12.1...1.21.1-2.12.2) - 2026-12-26 07:45:29
+
+
+### Fixed
+* Fix simulated crafting output of recipes that match a special recipe (#63)
+
 <a name="1.21.1-2.12.1"></a>
-## [1.21.1-2.12.1](https://github.com/CyclopsMC/CommonCapabilities/compare/1.21.1-2.12.0...1.21.1-2.12.1) - 2026-12-24 11:09:03
+## [1.21.1-2.12.1](https://github.com/CyclopsMC/CommonCapabilities/compare/1.21.1-2.12.0...1.21.1-2.12.1) - 2026-12-24 11:09:04 +0100
 
 
 ### Fixed
